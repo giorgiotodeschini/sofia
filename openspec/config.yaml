@@ -1,0 +1,44 @@
+schema: spec-driven
+
+context: |
+  Project SOFIA - System for Operational Flow & Intelligent Allocations - Open Source Healthcare Shift Management.
+  Architecture: Modular Monolith with Vertical Slices & Domain-Driven Design (DDD).
+  Technology stack: .NET 10 backend, Angular (TypeScript) frontend, PostgreSQL database.
+  Language rule: All specification files, code artifacts, comments, and documentation must be written in English.
+  This includes class names, variable names, method names, and code comments.
+
+  Engineering rules:
+  - Apply SOLID principles (Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, Dependency Inversion) in all designs and code.
+  - Organize code by bounded context and feature slice, not by technical layer only.
+  - Always verify APIs, library signatures, and framework behavior through Context7 documentation lookup. Do not rely on model memory for API usage. If Context7 is unavailable or returns no result, state the limitation explicitly.
+  - Keep README.md and AGENTS.md up to date whenever a change affects project setup, structure, conventions, commands, or agent instructions.
+
+  Operational Services (Croce Verde Padova context):
+  - Padova Suem 1 (24h 7/7)
+  - Padova Suem 2 (12h night 7/7)
+  - Padova Suem 3 (12h day Mon-Fri, excluding holidays)
+  - Padova Attrezzata (24h 7/7)
+  - Albignasego Suem (12h day 7/7)
+  - Piove di Sacco Automedica (24h 7/7)
+  - Piove di Sacco Attrezzata (12h day Mon-Fri, excluding holidays)
+  - Vigonza Suem (24h 7/7)
+  - Piazzola Suem (24h 7/7)
+
+  Bounded contexts:
+  - Identity & Staff: Management of operator registries and service-specific qualifications/abilitations. Operators can only submit availability for services they are qualified for.
+  - ShiftManagement: Configuration of operational services and collection of monthly operator preferences and availabilities (targeting a 2:1 over-booking ratio).
+  - SchedulingEngine: Automatic shift assignment algorithm, enforcement of hard constraints, fairness balancing, and validation of the 6-shift monthly minimum threshold (with warning alerts if unmet).
+  - Audit & Overrides: Management of Health Direction override powers over any system rule in emergencies, paired with mandatory audit log tracking for all exceptions.
+
+  Hard constraints:
+  - 12-hour shift duration.
+  - Mandatory rest period after every shift (no consecutive shifts without proper rest/stacco).
+  - Maximum 10 night shifts per month per operator.
+  - Maximum 7 consecutive shifts.
+
+  Overrides & Compliance:
+  - The Health Direction (administrator) is empowered to authorize overrides on any system rule in case of emergency, fully tracked via audit logs.
+
+  Fairness & Allocation rules:
+  - Minimum threshold of 6 shifts per month per operator (with system warning if unachievable due to low availability).
+  - 2:1 over-booking rule for operator availabilities relative to actually assigned shifts.

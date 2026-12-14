@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Sofia.Api/Sofia.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/">
+    <Project Path="src/Modules/IdentityAndStaff/IdentityAndStaff.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Architecture.Tests/Architecture.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Modules/">
+    <Project Path="tests/Modules/IdentityAndStaff.IntegrationTests/IdentityAndStaff.IntegrationTests.csproj" />
+    <Project Path="tests/Modules/IdentityAndStaff.Tests/IdentityAndStaff.Tests.csproj" />
+  </Folder>
+</Solution>
