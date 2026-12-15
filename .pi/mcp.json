@@ -1,0 +1,14 @@
+{
+  "$schema": "https://pi.dev/schemas/mcp.schema.json",
+  "mcpServers": {
+    "sonarqube": {
+      "url": "https://api.sonarcloud.io/mcp",
+      "headers": {
+        "Authorization": "Bearer ${SONAR_TOKEN}",
+        "SONARQUBE_ORG": "${SONAR_ORG}"
+      },
+      "exposure": "direct",
+      "description": "SonarQube Cloud: issue, quality gate, hotspot e metriche del progetto"
+    }
+  }
+}
