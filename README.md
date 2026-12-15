@@ -56,27 +56,37 @@ This repository serves as an architectural showcase demonstrating **Specificatio
 
 The `IdentityAndStaff` module stores its tables (ASP.NET Core Identity tables included) in the `staff` schema of a PostgreSQL database.
 
-1. Install the EF Core command-line tool once (its major version must match the .NET 10 runtime packages):
+1. Restore the NuGet packages once from the repository root. The EF Core tools need the restored project assets:
+   ```bash
+   dotnet restore Sofia.slnx
+   ```
+2. Install the EF Core command-line tool once (its major version must match the .NET 10 runtime packages):
    ```bash
    dotnet tool install --global dotnet-ef --version 10.*
    ```
    Make sure `~/.dotnet/tools` is on your `PATH` so that `dotnet ef` resolves.
-2. Point the design-time tools at your database. The default is `Host=localhost;Port=5432;Database=sofia;Username=postgres;Password=postgres`:
+3. Point the design-time tools at your database. There is no default: set the variable to your own connection string (the placeholders below must be replaced; never commit real credentials):
    ```bash
-   export SOFIA_DESIGN_TIME_CONNECTION_STRING="Host=localhost;Port=5432;Database=sofia;Username=postgres;Password=postgres"
+   export SOFIA_DESIGN_TIME_CONNECTION_STRING="Host=localhost;Port=5432;Database=sofia;Username=<user>;Password=<password>"
    ```
-3. Apply the migrations:
+4. Apply the migrations:
    ```bash
    dotnet ef database update --project src/Modules/IdentityAndStaff --startup-project src/Sofia.Api --context StaffDbContext
    ```
 
-The running host reads its connection string from the `ConnectionStrings:Sofia` configuration key (for example through the `ConnectionStrings__Sofia` environment variable).
+The running host reads its connection string from the `ConnectionStrings:Sofia` configuration key. Store it with user secrets so it stays out of the repository:
+
+```bash
+dotnet user-secrets set "ConnectionStrings:Sofia" "Host=localhost;Port=5432;Database=sofia;Username=<user>;Password=<password>" --project src/Sofia.Api
+```
+
+In production, provide the same key as the `ConnectionStrings__Sofia` environment variable. The host refuses to start without it.
 
 ### Identity & Staff Configuration
 
 | Key | Default | Purpose |
 |---|---|---|
-| `ConnectionStrings:Sofia` | none (required) | PostgreSQL connection string for the host. |
+| `ConnectionStrings:Sofia` | none (required) | PostgreSQL connection string for the host. Set it with user secrets or the environment, never in a committed file. |
 | `Invitations:Lifetime` | `2.00:00:00` (48 hours) | Validity of an operator activation invitation. Must be greater than zero and at most 48 hours. Use the `d.hh:mm:ss` format: `"48:00:00"` is read as 48 days. |
 | `Invitations:ActivationBaseUrl` | `http://localhost:4200/activate` | Base URL of the activation page; the token is appended as `?token=`. |
 | `Bootstrap:HealthDirectorEmail` | empty (no seed) | When set, the first Health Direction account is created at startup if no HealthDirector exists. |
@@ -89,7 +99,7 @@ In the Development environment, invitation links are written to the application 
 With the database migrated (see *Database Setup*), start the host:
 
 ```bash
-ConnectionStrings__Sofia="Host=localhost;Port=5432;Database=sofia;Username=postgres;Password=postgres" \
+# Connection string comes from user secrets (see Database Setup) or the ConnectionStrings__Sofia variable
 dotnet run --project src/Sofia.Api
 ```
 

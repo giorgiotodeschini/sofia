@@ -10,11 +10,12 @@ namespace IdentityAndStaff.Infrastructure.Persistence;
 internal sealed class StaffDbContextFactory : IDesignTimeDbContextFactory<StaffDbContext>
 {
     private const string ConnectionStringVariable = "SOFIA_DESIGN_TIME_CONNECTION_STRING";
-    private const string DefaultConnectionString = "Host=localhost;Port=5432;Database=sofia;Username=postgres;Password=postgres";
 
     public StaffDbContext CreateDbContext(string[] args)
     {
-        var connectionString = Environment.GetEnvironmentVariable(ConnectionStringVariable) ?? DefaultConnectionString;
+        var connectionString = Environment.GetEnvironmentVariable(ConnectionStringVariable)
+            ?? throw new InvalidOperationException(
+                $"Set the {ConnectionStringVariable} environment variable to the design-time connection string before running EF Core tools.");
 
         var options = new DbContextOptionsBuilder<StaffDbContext>()
             .UseNpgsql(connectionString, npgsql => npgsql.MigrationsHistoryTable("__EFMigrationsHistory", StaffDbContext.SchemaName))
