@@ -37,7 +37,7 @@ public sealed class ValidationBehavior<TMessage, TResponse>(IEnumerable<IValidat
         return await next(message, cancellationToken);
     }
 
-    private static ValidationFailedException ToException(IReadOnlyList<ValidationFailure> failures)
+    private static ValidationFailedException ToException(List<ValidationFailure> failures)
     {
         var errors = failures
             .GroupBy(failure => ToFieldName(failure.PropertyName))

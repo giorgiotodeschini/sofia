@@ -12,7 +12,7 @@ internal static class StaffDbContextExtensions
 {
     private const string UniqueViolationSqlState = "23505";
 
-    private static readonly IReadOnlyDictionary<string, (string Code, string Message)> ConstraintErrors =
+    private static readonly Dictionary<string, (string Code, string Message)> ConstraintErrors =
         new Dictionary<string, (string, string)>(StringComparer.Ordinal)
         {
             ["EmailIndex"] = ("email_already_registered", "An operator account with this email already exists."),
