@@ -6,7 +6,7 @@ namespace Architecture.Tests.Rules;
 internal static class ModuleBoundaryRules
 {
     /// <summary>Sibling layers that a layer inside one module must not reference.</summary>
-    private static readonly IReadOnlyDictionary<string, string[]> ForbiddenLayerDependencies =
+    private static readonly Dictionary<string, string[]> ForbiddenLayerDependencies =
         new Dictionary<string, string[]>(StringComparer.Ordinal)
         {
             ["Domain"] = ["Infrastructure", "Features"],

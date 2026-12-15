@@ -41,18 +41,24 @@ internal sealed record TypeDeclaration(
 /// A C# file reduced to the facts the architecture rules need: namespace, namespace references, and type
 /// declarations. Comments and literal contents are masked first, so mentions inside them never count.
 /// </summary>
-internal sealed class CSharpSourceFile
+internal sealed partial class CSharpSourceFile
 {
-    private static readonly Regex UsingDirective = new(
-        @"^\s*(?<global>global\s+)?using\s+(?:static\s+)?(?:[A-Za-z_]\w*\s*=\s*)?(?<target>[A-Za-z_][\w.]*)\s*;\s*$");
+    [GeneratedRegex(@"^\s*(?<global>global\s+)?using\s+(?:static\s+)?(?:[A-Za-z_]\w*\s*=\s*)?(?<target>[A-Za-z_][\w.]*)\s*;\s*$")]
+    private static partial Regex UsingDirective { get; }
 
-    private static readonly Regex NamespaceDeclaration = new(@"^\s*namespace\s+(?<name>[A-Za-z_][\w.]*)");
+    [GeneratedRegex(@"^\s*namespace\s+(?<name>[A-Za-z_][\w.]*)")]
+    private static partial Regex NamespaceDeclaration { get; }
 
-    private static readonly Regex QualifiedName = new(@"(?<![\w.])[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+");
+    [GeneratedRegex(@"(?<![\w.])[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+")]
+    private static partial Regex QualifiedName { get; }
 
-    private static readonly Regex TypeDeclaration = new(
+    [GeneratedRegex(
         @"(?<modifiers>(?:\b(?:public|internal|private|protected|static|sealed|abstract|partial|readonly|file)\s+)*)" +
-        @"\b(?<kind>record\s+struct|record\s+class|record|class|struct|interface|enum)\s+(?!where\b)(?<name>[A-Za-z_]\w*)");
+        @"\b(?<kind>record\s+struct|record\s+class|record|class|struct|interface|enum)\s+(?!where\b)(?<name>[A-Za-z_]\w*)")]
+    private static partial Regex TypeDeclaration { get; }
+
+    [GeneratedRegex(@"\s+")]
+    private static partial Regex WhitespaceRun { get; }
 
     private CSharpSourceFile(
         string relativePath,
@@ -119,7 +125,7 @@ internal sealed class CSharpSourceFile
 
         var types = TypeDeclaration.Matches(maskedText)
             .Select(match => new TypeDeclaration(
-                Regex.Replace(match.Groups["kind"].Value, @"\s+", " "),
+                WhitespaceRun.Replace(match.Groups["kind"].Value, " "),
                 match.Groups["name"].Value,
                 match.Groups["modifiers"].Value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries),
                 ReadBaseList(maskedText, match.Index + match.Length),
@@ -166,7 +172,7 @@ internal sealed class CSharpSourceFile
             end++;
         }
 
-        return Regex.Replace(code[start..end], @"\s+", " ").Trim();
+        return WhitespaceRun.Replace(code[start..end], " ").Trim();
     }
 
     private static int SkipWhitespace(string code, int index)

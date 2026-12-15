@@ -77,7 +77,7 @@ internal static class SourceRepository
     public static bool IsBuildOutput(string relativePath) =>
         relativePath.Split('/').Any(segment => segment is "bin" or "obj");
 
-    private static IReadOnlyList<CSharpSourceFile> Load(params string[] relativeDirectories)
+    private static List<CSharpSourceFile> Load(params string[] relativeDirectories)
     {
         var files = new List<CSharpSourceFile>();
         foreach (var relativeDirectory in relativeDirectories)

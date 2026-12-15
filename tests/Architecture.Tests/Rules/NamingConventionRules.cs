@@ -4,9 +4,10 @@ using Architecture.Tests.Support;
 namespace Architecture.Tests.Rules;
 
 /// <summary>Naming and structure of vertical slices and DDD building blocks (AGENTS.md sections 2, 3, and 5).</summary>
-internal static class NamingConventionRules
+internal static partial class NamingConventionRules
 {
-    private static readonly Regex RequestResponse = new(@"\bIRequest<\s*(?<response>\w+)\s*>");
+    [GeneratedRegex(@"\bIRequest<\s*(?<response>\w+)\s*>")]
+    private static partial Regex RequestResponse { get; }
 
     /// <summary>
     /// Slices that have no <c>&lt;Slice&gt;Validator</c>. AGENTS.md expects one per slice; these two are known gaps.
@@ -292,12 +293,13 @@ internal static class NamingConventionRules
                 continue;
             }
 
-            if (!declared.ContainsKey(slice))
+            if (!declared.TryGetValue(slice, out var sliceTypes))
             {
-                declared[slice] = new HashSet<string>(StringComparer.Ordinal);
+                sliceTypes = new HashSet<string>(StringComparer.Ordinal);
+                declared[slice] = sliceTypes;
             }
 
-            declared[slice].UnionWith(file.Types.Select(type => type.Name));
+            sliceTypes.UnionWith(file.Types.Select(type => type.Name));
         }
 
         return declared;

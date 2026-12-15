@@ -7,15 +7,19 @@ namespace Architecture.Tests.Rules;
 /// No application or slice bypass. Endpoints and the host reach data only through Mediator, so the handler pipeline
 /// (validation, authorization, domain invariants) cannot be skipped. Slices do not reference each other.
 /// </summary>
-internal static class SliceBypassRules
+internal static partial class SliceBypassRules
 {
-    private static readonly Regex PersistenceToken = new(
-        @"\b(?:\w*DbContext\w*|DbSet|IDbContextFactory|UserManager|RoleManager|SignInManager|SaveChangesAsync|SaveChanges)\b|\.\s*Set\s*<");
+    [GeneratedRegex(@"\b(?:\w*DbContext\w*|DbSet|IDbContextFactory|UserManager|RoleManager|SignInManager|SaveChangesAsync|SaveChanges)\b|\.\s*Set\s*<")]
+    private static partial Regex PersistenceToken { get; }
 
-    private static readonly Regex MediatorToken = new(@"\b(?:IMediator|ISender)\b");
+    [GeneratedRegex(@"\b(?:IMediator|ISender)\b")]
+    private static partial Regex MediatorToken { get; }
 
-    private static readonly Regex PersistenceNamespace = new(
-        @"(?:^|\.)(?:Microsoft\.EntityFrameworkCore|Npgsql|Infrastructure\.Persistence)(?:\.|$)");
+    [GeneratedRegex(@"(?:^|\.)(?:Microsoft\.EntityFrameworkCore|Npgsql|Infrastructure\.Persistence)(?:\.|$)")]
+    private static partial Regex PersistenceNamespace { get; }
+
+    [GeneratedRegex(@"\s+")]
+    private static partial Regex WhitespaceRun { get; }
 
     /// <summary>Documented direct uses of persistence in endpoint or host code. None exist today.</summary>
     public static IReadOnlyList<BypassException> DocumentedExceptions { get; } = [];
@@ -42,7 +46,7 @@ internal static class SliceBypassRules
             {
                 foreach (Match match in PersistenceToken.Matches(file.MaskedLines[index]))
                 {
-                    var token = Regex.Replace(match.Value, @"\s+", string.Empty);
+                    var token = WhitespaceRun.Replace(match.Value, string.Empty);
                     var exception = DocumentedExceptions.FirstOrDefault(entry =>
                         entry.File == file.RelativePath && entry.Token == token);
                     if (exception is not null)
