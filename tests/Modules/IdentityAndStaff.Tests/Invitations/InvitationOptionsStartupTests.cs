@@ -36,6 +36,9 @@ public sealed class InvitationOptionsStartupTests
         using var host = BuildHost("Invitations:Lifetime", "2.00:00:00");
 
         await host.StartAsync();
+
+        var options = host.Services.GetRequiredService<IOptions<Infrastructure.Configuration.InvitationOptions>>().Value;
+        Assert.Equal(TimeSpan.FromHours(48), options.Lifetime);
         await host.StopAsync();
     }
 

@@ -17,6 +17,8 @@ public sealed class UniqueConstraintTests(PostgresFixture fixture)
 
     private static readonly DateTimeOffset Now = new(2026, 2, 1, 8, 0, 0, TimeSpan.Zero);
 
+    private static readonly string[] EmailConstraintNames = ["EmailIndex", "UserNameIndex"];
+
     [Fact]
     public async Task DuplicateEmail_IsRejectedWithUniqueViolation()
     {
@@ -27,7 +29,7 @@ public sealed class UniqueConstraintTests(PostgresFixture fixture)
 
         var error = await AssertUniqueViolationAsync(db);
 
-        Assert.Contains(error.ConstraintName, new[] { "EmailIndex", "UserNameIndex" });
+        Assert.Contains(error.ConstraintName, EmailConstraintNames);
     }
 
     [Fact]
