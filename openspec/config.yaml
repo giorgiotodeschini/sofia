@@ -13,6 +13,13 @@ context: |
   - Always verify APIs, library signatures, and framework behavior through Context7 documentation lookup. Do not rely on model memory for API usage. If Context7 is unavailable or returns no result, state the limitation explicitly.
   - Keep README.md and AGENTS.md up to date whenever a change affects project setup, structure, conventions, commands, or agent instructions.
 
+  Quality & Security Gate (mandatory before finalizing or archiving any OpenSpec change; full procedure in AGENTS.md section 6):
+  - Build and test: `dotnet build Sofia.slnx --configuration Release --no-incremental` with 0 warnings, and `dotnet test Sofia.slnx --configuration Release` with all unit, integration, and architecture tests passing.
+  - SonarQube Cloud (organization giorgiotodeschini, project giorgiotodeschini_sofia): run dotnet sonarscanner begin, build and test with coverage, then end. Record the Quality Gate status, open issues, and security hotspots through the SonarQube MCP server. Remediate blocking security and bug issues.
+  - Dependencies and security: run dotnet list package --vulnerable --include-transitive; run npm audit once frontend packages exist; run Trivy when container, IaC, or artifact configuration changes; run OWASP ZAP DAST for API, authentication, or other security-sensitive changes.
+  - Coverage below the 80% new-code target is a documented non-blocking item only when the apply report records the actual value and the target.
+  - Archiving (/opsx-archive) is blocked until every check passes, or each exception is documented in the change's apply-report.md with its reason.
+
   Operational Services (Croce Verde Padova context):
   - Padova Suem 1 (24h 7/7)
   - Padova Suem 2 (12h night 7/7)
