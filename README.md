@@ -162,3 +162,48 @@ The rules cover:
 * **Conventions:** namespaces mirror folders, slices declare `<Slice>Command`, `<Slice>Handler`, and `<Slice>Endpoint`, and DDD building blocks follow their naming and type rules.
 
 Accepted deviations are listed in code as documented exceptions (`DomainPurityRules.DocumentedExceptions`, `NamingConventionRules.SlicesWithoutValidator`, `SliceBypassRules.DocumentedExceptions`). Each carries a reason, and the test fails when an entry no longer matches real code, so remove entries when the underlying issue is fixed.
+
+## Quality & Security Gate
+
+Every OpenSpec change must pass the Quality & Security Gate in `AGENTS.md` (section 6) before it is finalized or archived. The commands below are the ones the gate runs. Record each result in the change's `apply-report.md`.
+
+### Tools and environment
+
+* **SonarScanner for .NET:** `dotnet tool install --global dotnet-sonarscanner` (verified with version 12.1.0).
+* **`SONAR_TOKEN`:** a SonarQube Cloud token in the environment or in the gitignored `.env` file. Never commit it or print it.
+* **Docker:** required for the conditional OWASP ZAP scan.
+* **Trivy:** required for the conditional container and infrastructure scans. It is not installed on the current development machine.
+* **npm:** required for `npm audit` once frontend packages exist.
+
+### Build, test, and dependency checks
+
+```bash
+dotnet build Sofia.slnx --configuration Release --no-incremental
+dotnet test Sofia.slnx --configuration Release
+dotnet list package --vulnerable --include-transitive
+```
+
+### SonarQube Cloud analysis
+
+Set a run-scoped results folder in the same shell session, so reports from earlier runs are never uploaded. Then run:
+
+```bash
+RUN_ID=$(date +%Y%m%d-%H%M%S)
+dotnet sonarscanner begin /k:"giorgiotodeschini_sofia" /o:"giorgiotodeschini" /d:sonar.token="$SONAR_TOKEN" /d:sonar.cs.opencover.reportsPaths="TestResults/sonar-coverage/$RUN_ID/**/coverage.opencover.xml"
+dotnet build Sofia.slnx --configuration Release --no-incremental
+dotnet test Sofia.slnx --configuration Release --no-build --results-directory "TestResults/sonar-coverage/$RUN_ID" --collect:"XPlat Code Coverage" -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
+dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
+```
+
+The Quality Gate status, open issues, and security hotspots are then checked through the SonarQube MCP server.
+
+### Conditional scans
+
+Run these only when a change touches the matching area:
+
+```bash
+# Trivy: Dockerfiles and infrastructure-as-code (not yet run on this machine; Trivy is not installed)
+trivy config .
+# OWASP ZAP baseline scan of a running API (image not pulled during the gate setup; replace the URL)
+docker run --rm -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:5016
+```
