@@ -13,7 +13,4 @@ app.UseAuthorization();
 app.MapGet("/", () => "Hello World!");
 app.MapIdentityAndStaffEndpoints();
 
-app.Run();
-
-// Exposes the entry point to WebApplicationFactory in integration tests.
-public partial class Program;
+await app.RunAsync();
