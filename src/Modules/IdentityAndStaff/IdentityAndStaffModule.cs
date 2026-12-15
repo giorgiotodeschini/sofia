@@ -35,7 +35,7 @@ public static class IdentityAndStaffModule
         IHostEnvironment environment)
     {
         return services
-            .AddStaffPersistence()
+            .AddStaffPersistence(configuration)
             .AddStaffIdentity()
             .AddStaffAuthorization()
             .AddStaffInvitations(configuration, environment)
@@ -88,11 +88,16 @@ public static class IdentityAndStaffModule
     }
 
     /// <summary>
-    /// Registers the DbContext. The connection string is read when the context is created, not when the
-    /// services are registered, so hosts may finish configuring the application after this call.
+    /// Registers the DbContext and validates the staff connection string at startup. The DbContext reads the
+    /// connection string when it is created, so hosts may finish configuring the application after this call.
     /// </summary>
-    public static IServiceCollection AddStaffPersistence(this IServiceCollection services)
+    public static IServiceCollection AddStaffPersistence(this IServiceCollection services, IConfiguration configuration)
     {
+        services.AddOptions<StaffConnectionStringOptions>()
+            .Bind(configuration.GetSection(StaffConnectionStringOptions.SectionName))
+            .ValidateOnStart();
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<StaffConnectionStringOptions>, StaffConnectionStringOptionsValidator>());
+
         services.AddDbContext<StaffDbContext>((serviceProvider, options) =>
         {
             var connectionString = serviceProvider.GetRequiredService<IConfiguration>()
